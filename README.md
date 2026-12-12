@@ -1,18 +1,24 @@
 # Estación de Monitoreo y Procesamiento de Señales Biomédicas (`estacion_ecg`)
 
-Implementación completa (co-diseño Hardware/Firmware simulado + Software de Escritorio en Python) alineada con los requerimientos `RF-01..RF-16` y `RH-01..RH-21`.
+Prototipo funcional de software de escritorio en Python para el monitoreo, procesamiento digital en tiempo real y validación clínica de señales ECG, con **emulación de adquisición biomédica** alimentada por registros de pacientes reales de **PhysioNet (MIT-BIH Arrhythmia Database)**. Las especificaciones electrónicas (`100 kΩ` bajo referencia `IEC 60601-1`) y de firmware AVR se conservan como modelo físico del emulador y línea de integración futura en hardware.
 
 ## Estructura del Proyecto
 
-- `firmware/ecg_atmega328p.ino`: Firmware AVR C++ de tiempo real para ATmega328P (Timer1 CTC a 360.2 Hz, ADC 10 bits, buffer circular de 64 muestras, máquina de 4 estados y trama UART de 6 bytes a 115 200 bps).
-- `hardware/acondicionamiento_ecg.asc` y `hardware/esquematico_hardware_100k.png`: Modelo LTspice y diagrama esquemático electrónico con resistencias de protección `R1 = R2 = 100 kΩ (1 %)` conforme a `IEC 60601-1` (`I_falla ≤ 50 µA`).
-- `datos/mitbih/`: Registros clínicos reales `100`, `106` y `119` descargados de **PhysioNet (MIT-BIH Arrhythmia Database)** (`.hea`, `.dat`, `.atr` a 360 Hz).
-- `ecg_estacion/`: Aplicación de escritorio modular en Python (`PySide6`, `pyqtgraph`, `SciPy`, `NumPy`, `pyserial`, `wfdb`).
+- `ecg_estacion/`: Aplicación de escritorio modular en Python (`PySide6`, `pyqtgraph`, `SciPy`, `NumPy`, `pyserial`, `wfdb`) con emulador integrado de adquisición a 360 Hz en tramas binarias de 6 bytes.
+- `datos/mitbih/`: Registros clínicos reales `100`, `106` y `119` de **PhysioNet (MIT-BIH Arrhythmia Database)** (`.hea`, `.dat`, `.atr` a 360 Hz).
+- `reportes/`: Reporte estructurado en formato de lista de la validación clínica MIT-BIH y prueba de esfuerzo de memoria (`> 1 hora`).
+- `hardware/` y `firmware/`: Modelo LTspice, diagrama esquemático electrónico (`R1 = R2 = 100 kΩ`, `I_falla ≤ 50 µA`) y código de referencia AVR C++ (`ATmega328P`) documentados como base del emulador e integración futura en hardware.
 - `tests/`: Suite de pruebas unitarias y de integración (`pytest`).
 
-## Ejecución Rápida en Windows
+## Instalación y Ejecución Rápida en Windows
 
-1. **Abrir la Estación Gráfica:**
+1. **Crear entorno virtual e instalar dependencias (una sola vez):**
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\pip.exe install -r requirements.txt
+   ```
+
+2. **Abrir la Estación Gráfica:**
    Haz doble clic en `ejecutar_estacion.bat` o ejecuta en PowerShell:
    ```powershell
    $env:PYTHONPATH = "."
@@ -20,14 +26,16 @@ Implementación completa (co-diseño Hardware/Firmware simulado + Software de Es
    .\.venv\Scripts\python.exe -B -m ecg_estacion.main
    ```
 
-2. **Ejecutar la Validación Clínica MIT-BIH (100, 106, 119) y la Prueba de Estrés GC (> 1 hora):**
+3. **Ejecutar la Validación Clínica MIT-BIH (100, 106, 119) y Prueba de Esfuerzo GC (> 1 hora):**
    ```powershell
    $env:PYTHONPATH = "."
-   .\.venv\Scripts\python.exe -m ecg_estacion.main --validar
+   $env:PYTHONDONTWRITEBYTECODE = "1"
+   .\.venv\Scripts\python.exe -B -m ecg_estacion.main --validar
    ```
 
-3. **Ejecutar Pruebas Automatizadas (`pytest`):**
+4. **Ejecutar Pruebas Automatizadas (`pytest`):**
    ```powershell
    $env:PYTHONPATH = "."
-   .\.venv\Scripts\pytest.exe tests -v
+   $env:PYTHONDONTWRITEBYTECODE = "1"
+   .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests -v
    ```

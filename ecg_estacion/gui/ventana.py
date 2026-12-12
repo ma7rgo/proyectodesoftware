@@ -316,7 +316,7 @@ class VentanaPrincipalECG(QMainWindow):
 
         self.spn_taqui, fila_taqui = self._crear_control_umbral(
             minimo=100,
-            maximo=250,
+            maximo=200,
             inicial=int(self.motor.config.umbral_taquicardia_lpm),
         )
         form_cfg.addRow("Umbral Taquicardia:", fila_taqui)
